@@ -1,81 +1,50 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { CONFIG, type Project } from '../config'
+import { useEffect, type ReactNode } from 'react'
+import { CONFIG } from '../config'
+import Dashboard from './Dashboard'
+import Crm from './Crm'
 
-const host = (u?: string) => { try { return new URL(u!).hostname } catch { return '' } }
-
-function fitAll(root: HTMLElement) { // cada línea ocupa el ancho de su caja; si no cabe en alto, se reduce
-  root.querySelectorAll<HTMLElement>('.thumb').forEach(th => {
-    const st = th.firstElementChild as HTMLElement, W = st.clientWidth, H = th.clientHeight - 24
-    if (!W) return
-    const ls = st.querySelectorAll<HTMLElement>('.ln')
-    ls.forEach(l => { l.style.fontSize = '100px'; const w = (l.firstElementChild as HTMLElement).offsetWidth; if (w) l.style.fontSize = (60 * W / w) + 'px' })
-    const h = st.offsetHeight
-    if (h > H && h) ls.forEach(l => { l.style.fontSize = (parseFloat(l.style.fontSize) * H / h) + 'px' })
-  })
-}
-
-function useReveal(dep?: unknown) { // las tarjetas entran con el mismo efecto de desenfoque del hero
+function useReveal() {
   useEffect(() => {
-    const io = new IntersectionObserver(en => en.forEach(x => { if (x.isIntersecting) x.target.classList.add('in') }), { threshold: .25 })
-    document.querySelectorAll('.card:not(.in)').forEach(c => io.observe(c))
-    return () => io.disconnect()
-  }, [dep])
+    const io = new IntersectionObserver(en => en.forEach(x => { if (x.isIntersecting) x.target.classList.add('in') }), { threshold: .12 })
+    document.querySelectorAll('.rv').forEach(e => io.observe(e)); return () => io.disconnect()
+  }, [])
 }
-
-const Meta = ({ l, r }: { l: string; r: string }) => <div className="meta"><span>{l}</span><span>{r}</span></div>
-
-function ProjectCard({ p }: { p: Project }) {
-  const stack = <div className="stack">{(p.lines ?? p.title.split(' ')).map(w => <span className="ln" key={w}><i>{[...w].map((ch, k) => <b key={k} style={{ '--i': k } as CSSProperties}>{ch}</b>)}</i></span>)}</div>
-  return (
-    <div className="card">
-      {p.url ? <a className="thumb" href={p.url} target="_blank" rel="noopener">{stack}</a> : <div className="thumb">{stack}</div>}
-      <Meta l={p.title + '\n' + p.description} r={p.url ? host(p.url) + '\nAbrir' : 'En desarrollo'} />
-    </div>
-  )
-}
-
-function Work() {
-  const root = useRef<HTMLDivElement>(null)
-  const tags = ['Todos', ...Array.from(new Set(CONFIG.projects.flatMap(p => p.tags ?? [])))]
-  const [tag, setTag] = useState('Todos')
-  useReveal(tag)
-  useEffect(() => {
-    const f = () => root.current && fitAll(root.current)
-    f(); document.fonts?.ready.then(f); addEventListener('resize', f); return () => removeEventListener('resize', f)
-  }, [tag])
-  return (
-    <section className="sec" id="work"><div className="ax">
-      <div className="ax-l" ref={root}>
-        <h2 className="mh">Trabajo seleccionado</h2>
-        <div className="chips">{tags.map(t => <button key={t} type="button" className={'chip' + (t === tag ? ' on' : '')} onClick={() => setTag(t)}>{t}</button>)}</div>
-        {CONFIG.projects.filter(p => tag === 'Todos' || p.tags?.includes(tag)).map(p => <ProjectCard key={tag + p.title} p={p} />)}
-      </div>
-      <div className="ax-r"><div className="blk"><h2 className="mh">[work]</h2><p>Proyectos publicados, cada uno con su propio sitio. Filtra por categoría y abre la tarjeta para visitarlo.</p></div></div>
-    </div></section>
-  )
-}
+const Head = ({ k, h, p }: { k: string; h: string; p?: ReactNode }) => <div className="rv"><p className="kick">{k}</p><h2 className="hd">{h}</h2>{p && <p className="lead">{p}</p>}</div>
 
 export default function Sections() {
   useReveal()
   return (
     <main>
       <header id="top" />
-      <section className="sec" id="identity"><div className="ax">
-        <div className="ax-l"><h2 className="mh">Identity</h2><div className="chips">{['Creatividad','Diseño','Desarrollo web','Tecnología','Experimentación'].map(x => <span className="chip" key={x}>{x}</span>)}</div></div>
-        <div className="ax-r"><div className="blk"><h2 className="mh">[info]</h2><p>GROYPER67 es una identidad digital en construcción: un espacio para explorar diseño, desarrollo web, tecnología e inteligencia artificial a través de experiencias interactivas.</p><span className="note">Texto provisional · reemplázalo por tu presentación</span></div></div>
-      </div></section>
-      <Work />
-      <section className="sec" id="lab"><div className="ax">
-        <div className="ax-l"><h2 className="mh">Digital Lab</h2>{CONFIG.lab.map(([n, d]) => <div className="card" key={n}><Meta l={n + '\n' + d} r="Espacio libre" /></div>)}</div>
-        <div className="ax-r"><div className="blk"><h2 className="mh">[exploring]</h2><ul>{CONFIG.lab.map(([n]) => <li key={n}>{n}</li>)}</ul></div></div>
-      </div></section>
-      <section className="sec" id="contact">
-        <div className="ax"><div className="ax-l" /><div className="ax-r"><div className="blk"><h2 className="mh">[connect]</h2><p>Entra a otra dimensión.</p>
-          <a href={'mailto:' + CONFIG.email}>{CONFIG.email}</a>
-          {CONFIG.socials.map(s => s.url ? <a key={s.name} href={s.url} target="_blank" rel="noopener">{s.name}</a> : <span key={s.name}>{s.name}</span>)}
-        </div></div></div>
-        <div className="foot"><span>GROYPER67 · Digital Frontier</span><a href="#top" onClick={e => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }) }}>Volver arriba</a></div>
-      </section>
+      <div id="identity">
+        <section className="s"><div className="wrap">
+          <p className="kick rv">01 — Manifesto</p>
+          <p className="man rv">Un estudio digital independiente que diseña sitios web y <span>construye software para negocios.</span></p>
+        </div></section>
+        <section className="s bg"><div className="wrap"><Head k="02 — What we build" h="Sistemas, no solo páginas." />
+          <div className="rows">{CONFIG.build.map(([t, d], i) => <div className="row rv" key={t}><span className="ix">0{i + 1}</span><h3>{t}</h3><p>{d}</p></div>)}</div></div></section>
+      </div>
+      <section className="s" id="work"><div className="wrap"><Head k="03 — Selected work" h="Trabajo seleccionado." />
+        <div className="rows">{CONFIG.projects.map((p, i) => {
+          const body = <><span className="ix">0{i + 1}</span><h3>{p.title}</h3><p>{p.note}{p.url && <b> ↗</b>}</p></>
+          return p.url ? <a className="row rv lk" key={p.title} href={p.url} target="_blank" rel="noopener">{body}</a> : <div className="row rv" key={p.title}>{body}</div>
+        })}</div></div></section>
+      <div id="lab">
+        <section className="s bg"><div className="wrap">
+          <Head k="04 — Dashboards" h="Clarity through data." p="Paneles de negocio que convierten ventas, pedidos e inventario en decisiones. Explora esta demostración." />
+          <div className="win rv"><span className="demo">Datos de demostración</span><Dashboard /></div></div></section>
+        <section className="s bg"><div className="wrap">
+          <Head k="05 — CRM" h="Every interaction. One system." p="Clientes, prospectos, pipeline y pedidos en un solo lugar. Busca, filtra y mueve oportunidades." />
+          <div className="win rv"><span className="demo">Datos de demostración</span><Crm /></div></div></section>
+      </div>
+      <div id="contact">
+        <section className="s bg"><div className="wrap"><Head k="06 — About" h="GROYPER67." p="Estudio digital independiente: sitios web, menús digitales, tarjetas NFC, sistemas de gestión y CRM." />
+          <span className="note">Texto provisional · reemplázalo por tu presentación</span></div></section>
+        <section className="s bg fin"><div className="wrap"><p className="kick rv">07 — Contact</p>
+          <a className="mail rv" href={'mailto:' + CONFIG.email}>{CONFIG.email}</a>
+          <ul className="soc">{CONFIG.socials.map(s => <li key={s.name}>{s.url ? <a href={s.url} target="_blank" rel="noopener">{s.name}</a> : <span>{s.name}</span>}</li>)}</ul>
+          <div className="foot"><span>GROYPER67 · Digital Frontier</span><a href="#top" onClick={e => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }) }}>Volver arriba</a></div></div></section>
+      </div>
     </main>
   )
 }
