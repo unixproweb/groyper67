@@ -29,7 +29,7 @@ export default function App() {
     addEventListener('pointermove', move); addEventListener('scroll', scroll, { passive: true })
     const io = new IntersectionObserver(en => en.forEach(x => {
       if (x.isIntersecting) { const i = NAV.findIndex(n => n[0] === x.target.id); setCur(i); store.cur = i }
-    }), { threshold: .45 })
+    }), { rootMargin: '-45% 0px -45% 0px' })
     NAV.forEach(n => { const e = document.getElementById(n[0]); if (e) io.observe(e) })
     return () => { removeEventListener('pointermove', move); removeEventListener('scroll', scroll); io.disconnect() }
   }, [])

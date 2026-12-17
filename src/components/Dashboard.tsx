@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import Chart from './Chart'
-import { RANGES, IND, PRODUCTS, TX, cats, kpis, mxn, num, series, type Range, type Metric } from '../demo'
+import { RANGES, IND, PRODUCTS, TX, cats, customers, kpis, mxn, num, series, type Range, type Metric } from '../demo'
 
-const VIEWS = ['Resumen', 'Ventas', 'Inventario'] as const
+const VIEWS = ['Resumen', 'Ventas', 'Clientes', 'Inventario'] as const
 const METRICS: Metric[] = ['Ingresos', 'Pedidos', 'Conversión']
 const ST: Record<string, string> = { Pagado: 'ok', Pendiente: 'wa', Reembolsado: 'er' }
 
@@ -33,6 +33,8 @@ export default function Dashboard() {
             <div className="card2"><div className="l">Indicadores de rendimiento</div>{IND.map(([n, p]) => <div className="ind" key={n}><span>{n}</span><b>{p}%</b><i><u style={{ width: p + '%' }} /></i></div>)}</div>
           </div>{table}</>}
         {view === 'Ventas' && <div className="g2"><div className="card2"><div className="l">Ventas por categoría · {r}</div>{c.map(x => <div className="ind" key={x.n}><span>{x.n}</span><b>{mxn(x.v)}</b><i><u style={{ width: x.v / maxC * 100 + '%' }} /></i></div>)}</div>{table}</div>}
+        {view === 'Clientes' && <div className="g2"><div className="card2"><div className="l">Clientes por valor</div>{[...customers].filter(x => x.value).sort((a, b) => b.value - a.value).map(x => <div className="ind" key={x.id}><span>{x.name}</span><b>{mxn(x.value)}</b><i><u style={{ width: x.value / 64100 * 100 + '%' }} /></i></div>)}</div>
+          <div className="card2"><div className="l">Resumen de clientes</div>{(['Activo', 'Lead', 'En riesgo'] as const).map(st => <div className="ind" key={st}><span>{st}</span><b>{customers.filter(x => x.status === st).length}</b><i><u style={{ width: customers.filter(x => x.status === st).length / customers.length * 100 + '%' }} /></i></div>)}</div></div>}
         {view === 'Inventario' && <div className="card2"><div className="l">Inventario</div><div className="scr"><table className="tb"><thead><tr><th>Producto</th><th>Existencias</th><th>Nivel</th><th>Estado</th></tr></thead><tbody>
           {PRODUCTS.map(([n, st, ro, mx]) => <tr key={n}><td>{n}</td><td>{st}</td><td><div className="ind"><i><u style={{ width: st / mx * 100 + '%' }} /></i></div></td><td><span className={'st ' + (st <= ro ? 'wa' : 'ok')}>{st <= ro ? 'Reordenar' : 'En stock'}</span></td></tr>)}</tbody></table></div></div>}
       </div>

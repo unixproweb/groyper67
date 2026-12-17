@@ -22,6 +22,20 @@ function makeEnv(gl: THREE.WebGLRenderer) { // entorno procedural: negro con tir
   const pm = new THREE.PMREMGenerator(gl); const env = pm.fromEquirectangular(tex).texture; tex.dispose(); pm.dispose(); return env
 }
 
+
+const RINGS: [number, number, number, number, number][] = [[1.95, 1.25, .2, .35, .2], [2.3, .45, .9, -.25, .12], [2.7, 1.0, -.7, .18, -.09]] // radio, rotX, rotY, velocidad, fase
+function Rings() {
+  const refs = useRef<(THREE.Group | null)[]>([])
+  useFrame(st => { const t = st.clock.elapsedTime; refs.current.forEach((g, i) => { if (g) g.rotation.z = (store.reduce ? 0 : t) * RINGS[i][3] + RINGS[i][4] * 6 }) })
+  return (<>{RINGS.map(([r, rx, ry], i) => (
+    <group key={i} rotation={[rx, ry, 0]}>
+      <group ref={el => { refs.current[i] = el }}>
+        <mesh><torusGeometry args={[r, .0035, 8, 220]} /><meshBasicMaterial color={0xcfd8ea} transparent opacity={.38} /></mesh>
+        <mesh position={[r, 0, 0]}><sphereGeometry args={[.03, 16, 16]} /><meshBasicMaterial color={i === 1 ? 0x4f7dff : 0xffffff} /></mesh>
+      </group>
+    </group>))}</>)
+}
+
 function Blob() {
   const ref = useRef<THREE.Mesh>(null!)
   const s = useRef({ mx: 0, my: 0, sc: 0 })
@@ -53,7 +67,7 @@ function Blob() {
     m.position.x += (tx - m.position.x) * .04
     st.camera.position.z = aspect < .8 ? 9 : 6.2
   })
-  return <mesh ref={ref} material={mat}><icosahedronGeometry args={[1.55, mobile ? 32 : 64]} /></mesh>
+  return <mesh ref={ref} material={mat}><icosahedronGeometry args={[1.55, mobile ? 32 : 64]} /><Rings /></mesh>
 }
 
 function Particles() {

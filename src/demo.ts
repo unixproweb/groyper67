@@ -34,3 +34,6 @@ export const customers = raw.map(([name, co, status, value, owner, last], i) => 
 }))
 export const STAGES = ['Lead', 'Contacto', 'Propuesta', 'Cierre']
 export const DEALS0 = [['Sitio web + menú',18000,0],['Sistema de inventario',54000,1],['CRM a la medida',72000,2],['Rediseño de sitio',26000,0],['Tarjetas NFC (50)',9500,3],['Panel de ventas',41000,1],['Menú digital',7800,2],['Integración de pagos',15500,1]].map(([n, a, s], i) => ({ id: i, n: n as string, a: a as number, s: s as number }))
+
+export type Order = { id: string; total: number; step: number; cid: number; name: string; co: string }
+export const ALL_ORDERS: Order[] = customers.flatMap(c => c.orders.map(o => ({ ...o, cid: c.id, name: c.name, co: c.co })))

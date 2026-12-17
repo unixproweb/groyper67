@@ -1,5 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { NAV } from '../config'
+import { BracketButton } from './ui'
 
 const WORD = 'GROYPER67'.split('')
 const Title = ({ id, hidden }: { id: string; hidden?: boolean }) => (
@@ -25,8 +26,14 @@ export default function Hero({ cur, go }: { cur: number; go: (i: number) => void
         <a key={id} href={'#' + id} className={i === cur ? 'on' : ''} onClick={e => { e.preventDefault(); go(i) }}>{label}</a>
       ))}
     </nav>
-    <div className="hud bl">001/005<br />Digital frontier</div>
-    <a className="cta" href="#identity" onClick={e => { e.preventDefault(); go(0) }}><b /><em>Enter the frontier</em></a>
-    <svg width="0" height="0" aria-hidden="true"><filter id="goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6" /><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9" /></filter></svg>
+    <i className="hx guide h" aria-hidden="true" /><i className="hx guide v" aria-hidden="true" />
+    <div className="hud hx para"><p>Estudio digital independiente. Sitios web, menús digitales, tarjetas NFC, sistemas de gestión y CRM.</p>
+      <BracketButton href="#work" onClick={e => { e.preventDefault(); go(1) }}>Ver trabajo</BracketButton></div>
+    <div className="hud hx count" aria-hidden="true"><b>{String(cur + 1).padStart(2, '0')}</b><span>/{String(NAV.length).padStart(2, '0')}</span></div>
+    <nav className="hud hx tiles" aria-label="Ir a sección">
+      {NAV.map(([id, label], i) => (
+        <a key={id} href={'#' + id} className={i === cur ? 'on' : ''} title={label} onClick={e => { e.preventDefault(); go(i) }}>{label.slice(0, 2).toUpperCase()}</a>
+      ))}
+    </nav>
   </>)
 }
