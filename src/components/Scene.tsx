@@ -2,6 +2,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { store } from '../store'
+import LightEntity from './LightEntity'
 
 const NOISE = `uniform float uT;uniform vec3 uM;uniform float uA;
 vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}vec4 mod289(vec4 x){return x-floor(x*(1./289.))*289.;}vec4 perm(vec4 x){return mod289(((x*34.)+1.)*x);}
@@ -17,7 +18,7 @@ function makeEnv(gl: THREE.WebGLRenderer) { // entorno procedural: negro con tir
   const c = document.createElement('canvas'); c.width = 512; c.height = 256
   const x = c.getContext('2d')!; x.fillStyle = '#030304'; x.fillRect(0, 0, 512, 256)
   const s = (a: number, b: number, w: number, h: number, col: string) => { x.fillStyle = col; x.fillRect(a, b, w, h) }
-  s(40,30,14,200,'#2f6bff'); s(150,20,60,10,'#fff'); s(260,60,6,140,'#cfd8ea'); s(360,90,90,8,'#fff'); s(470,30,10,190,'#2f6bff'); s(0,236,512,20,'#1b2740'); s(200,120,40,40,'#4f7dff')
+  s(40,30,14,200,'#2f6bff'); s(150,20,60,10,'#fff'); s(260,60,6,140,'#cfd8ea'); s(360,90,90,8,'#fff'); s(470,30,10,190,'#8b5cf6'); s(110,150,26,70,'#5cf2c4'); s(300,170,34,12,'#8b5cf6'); s(0,236,512,20,'#1b2740'); s(200,120,40,40,'#4f7dff')
   const tex = new THREE.CanvasTexture(c); tex.mapping = THREE.EquirectangularReflectionMapping; tex.colorSpace = THREE.SRGBColorSpace
   const pm = new THREE.PMREMGenerator(gl); const env = pm.fromEquirectangular(tex).texture; tex.dispose(); pm.dispose(); return env
 }
@@ -62,7 +63,9 @@ function Blob() {
     const grow = store.ready ? Math.min(1, (performance.now() - store.t0) / 2200) : 0
     const m = ref.current
     m.rotation.y = t * .12 + q.mx * .4; m.rotation.x = -q.my * .25 + t * .04
-    m.scale.setScalar((.2 + .8 * (1 - Math.pow(1 - grow, 3))) * (1 + q.sc * .9))
+    const fade = 1 - Math.min(1, Math.max(0, (q.sc - .12) / .7)); const fe = fade * fade * (3 - 2 * fade)
+    m.visible = fe > .01
+    m.scale.setScalar((.2 + .8 * (1 - Math.pow(1 - grow, 3))) * (1 + q.sc * .9) * fe)
     const tx = [1.9, -2, 1.9, 0][store.cur] * (aspect > 1 ? 1 : 0) * Math.min(1, q.sc * 2)
     m.position.x += (tx - m.position.x) * .04
     st.camera.position.z = aspect < .8 ? 9 : 6.2
@@ -92,8 +95,10 @@ export default function Scene() {
     <div className="gl" aria-hidden="true">
       <Canvas dpr={[1, 1.75]} camera={{ fov: 38, position: [0, 0, 6.2], near: .1, far: 50 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 }}>
-        <Blob /><Particles />
+        <Blob /><LightEntity /><Particles />
         <pointLight color={0x2f6bff} intensity={220} distance={20} position={[-4, 2, -2]} />
+        <pointLight color={0x8b5cf6} intensity={140} distance={20} position={[4, -2, -1]} />
+        <pointLight color={0x5cf2c4} intensity={70} distance={16} position={[0, -3, 2]} />
         <directionalLight intensity={2.4} position={[3, 4, 5]} />
       </Canvas>
     </div>

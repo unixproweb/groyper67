@@ -4,6 +4,7 @@ import { store } from './store'
 import Hero from './components/Hero'
 import Dock from './components/Dock'
 import Sections from './components/Sections'
+import { StageLabel } from './components/ui'
 
 const Scene = lazy(() => import('./components/Scene'))
 const hasGL = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } }
@@ -42,6 +43,7 @@ export default function App() {
     {gl && <Suspense fallback={null}><Scene /></Suspense>}
     <Hero cur={cur} go={go} />
     <Dock cur={cur} go={go} />
+    {gl && <StageLabel />}
     <Sections />
   </>)
 }

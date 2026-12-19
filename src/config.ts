@@ -5,8 +5,6 @@ export const CONFIG = {
   email: 'groypercozy@gmail.com',
   socials: [{ name: 'Instagram @merbiam', url: 'https://instagram.com/merbiam' }] as { name: string; url?: string }[],
   projects: [
-    { title: 'Café 9', tag: 'Negocio · Sitio web', note: 'Descripción pendiente' },
-    { title: 'Tortas Tec', tag: 'Negocio · Sitio web', note: 'Descripción pendiente' },
     { title: 'Menús digitales', tag: 'Menú digital', note: 'menu.groyper67.com', url: 'https://menu.groyper67.com' },
     { title: 'Tarjetas NFC', tag: 'NFC', note: 'nfc.groyper67.com', url: 'https://nfc.groyper67.com' },
     { title: 'Sistemas de gestión', tag: 'Sistema', note: 'Descripción pendiente' },

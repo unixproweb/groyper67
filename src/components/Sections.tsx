@@ -3,7 +3,7 @@ import { CONFIG, SUPABASE } from '../config'
 import Dashboard from './Dashboard'
 import Crm from './Crm'
 import WaveField from './WaveField'
-import ParticleWork from './ParticleWork'
+import SpecimenWork from './SpecimenWork'
 import { store } from '../store'
 import { BracketButton, Label, Win, Words, useReveal } from './ui'
 
@@ -24,7 +24,7 @@ function Manifesto() {
       <div className="wrap mtop"><Label n="01">Manifesto</Label><p className="lab rv r">Estudio digital independiente</p></div>
       <div className="wrap mmid">
         <div className="mslide" aria-live="polite">
-          <p className="mtxt" key={i}>{a} <u>{b}</u>{c}</p>
+          <p className="mtxt" key={i} data-px>{a} <u>{b}</u>{c}</p>
           <div className="mdots" role="group" aria-label="Frases del manifiesto">{SLIDES.map((_, k) => <button key={k} className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={'Frase ' + (k + 1)} />)}</div>
         </div>
       </div>
@@ -42,7 +42,7 @@ function Capabilities() {
     <section className="cap">
       <div className="wrap">
         <Label n="02">Qué construimos</Label>
-        <h2 className="hd rv"><Words text="Sistemas, no solo páginas." /></h2>
+        <h2 className="hd rv" data-px><Words text="Sistemas, no solo páginas." /></h2>
         <div className="cells">
           {CONFIG.build.map(([t, d, tag]) => (
             <div className="cell rv" key={t} onPointerMove={glow}>
@@ -61,7 +61,7 @@ function Lab() {
       <section className="lb">
         <div className="wrap">
           <Label n="04">Dashboard</Label>
-          <h2 className="hd rv"><Words text="Claridad a través de los datos." /></h2>
+          <h2 className="hd rv" data-px><Words text="Claridad a través de los datos." /></h2>
           <p className="lead rv">Ventas, pedidos, clientes e inventario en un solo panel. Explora la demostración: cambia el rango, la métrica y las vistas.</p>
           <Win name="Atlas BI"><Dashboard /></Win>
         </div>
@@ -69,7 +69,7 @@ function Lab() {
       <section className="lb">
         <div className="wrap">
           <Label n="05">CRM</Label>
-          <h2 className="hd rv"><Words text="Cada interacción, un solo sistema." /></h2>
+          <h2 className="hd rv" data-px><Words text="Cada interacción, un solo sistema." /></h2>
           <p className="lead rv">Clientes, prospectos, pipeline y pedidos. Busca, filtra, abre un perfil y mueve oportunidades.</p>
           <Win name="Pulse CRM"><Crm /></Win>
         </div>
@@ -121,7 +121,7 @@ function Closing() {
       <section className="abt">
         <div className="wrap">
           <Label n="06">Estudio</Label>
-          <p className="stmt rv"><Words text="Hacemos que lo digital funcione para el negocio, y que además se vea como debe." /></p>
+          <p className="stmt rv" data-px><Words text="Hacemos que lo digital funcione para el negocio, y que además se vea como debe." /></p>
           <span className="note rv">Texto provisional · reemplázalo por tu presentación</span>
         </div>
       </section>
@@ -129,7 +129,7 @@ function Closing() {
         <div className="wrap">
           <Label n="07">Contacto</Label>
           <ContactForm />
-          <a className="mail rv" href={'mailto:' + CONFIG.email}>{CONFIG.email}</a>
+          <a className="mail rv" data-px href={'mailto:' + CONFIG.email}>{CONFIG.email}</a>
           <div className="crow rv">
             <ul className="soc">{CONFIG.socials.map(s => <li key={s.name}>{s.url ? <a href={s.url} target="_blank" rel="noopener">{s.name}</a> : <span>{s.name}</span>}</li>)}</ul>
             <BracketButton href={'mailto:' + CONFIG.email}>Escribir</BracketButton>
@@ -148,7 +148,7 @@ export default function Sections() {
     <main>
       <header id="top" />
       <div id="identity"><Manifesto /><Capabilities /></div>
-      <ParticleWork />
+      <SpecimenWork />
       <div id="lab"><Lab /></div>
       <div id="contact"><Closing /></div>
     </main>
